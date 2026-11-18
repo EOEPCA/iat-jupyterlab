@@ -32,11 +32,16 @@ The image tag is derived automatically from the Git reference that triggered the
 
 ## Image maintenance and validation
 
-The image uses the Jupyter Debian-based Python 3.12 image and pins separately
+The image uses the Jupyter Ubuntu-based Python 3.13 image and pins separately
 downloaded tools with Docker build arguments. Review base-image and tool updates
 as pull requests and validate Jupyter startup, container tooling, and Nextcloud
 integration before release. A Fedora migration is deferred until these
 ApplicationHub behaviors are covered by compatibility checks.
+
+Python packages installed by the Dockerfile are directly pinned. The pinned
+Nextcloud client is currently built for Ubuntu 24.04 and is installed from that
+release's archive; verify package compatibility whenever the base image's Ubuntu
+release changes.
 
 Pull requests build and scan the image without publishing it, then retain an
 SPDX SBOM for seven days. Trivy HIGH/CRITICAL findings are report-only and are
