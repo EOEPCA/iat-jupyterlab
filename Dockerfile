@@ -1,4 +1,4 @@
-FROM quay.io/jupyter/base-notebook:python-3.12
+FROM quay.io/jupyter/base-notebook:python-3.13
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
@@ -23,8 +23,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     uidmap \
     slirp4netns \
     fuse-overlayfs \
-    nextcloud-desktop-cmd=3.11.0-1.1build4 \ 
   && rm -rf /var/lib/apt/lists/*
+
+# Keep the requested Nextcloud client release from Ubuntu 24.04 while using
+# the Python 3.13 base image, which currently tracks Ubuntu 26.04.
+RUN printf '%s\n' 'deb http://archive.ubuntu.com/ubuntu noble main universe' \
+      > /etc/apt/sources.list.d/noble-nextcloud.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      nextcloud-desktop-cmd=3.11.0-1.1build4 \
+      libnextcloudsync0t64=3.11.0-1.1build4 \
+      nextcloud-desktop-common=3.11.0-1.1build4 \
+      nextcloud-desktop-l10n=3.11.0-1.1build4 \
+ && rm /etc/apt/sources.list.d/noble-nextcloud.list \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
 
 # For tools that try to invoke "docker" (e.g., some CWL setups)
 RUN ln -sf /usr/bin/podman /usr/local/bin/docker
@@ -57,14 +70,14 @@ RUN curl -fsSL \
 # -------------------------------------------------------------------
 ARG CALRISSIAN_VERSION=0.18.1
 RUN pip install --no-cache-dir \
-    awscli \
-    awscli-plugin-endpoint \
-    "jhsingle-native-proxy>=0.0.9" \
-    bash_kernel \
-    tomlq \
-    uv \
-    cwltool \
-    cwltest \
+    awscli==1.46.3 \
+    awscli-plugin-endpoint==0.4 \
+    jhsingle-native-proxy==0.8.3 \
+    bash_kernel==0.10.0 \
+    tomlq==0.1.0 \
+    uv==0.13.9 \
+    cwltool==3.1.20240708091337 \
+    cwltest==2.7.20261106145043 \
     "calrissian==${CALRISSIAN_VERSION}" \
  && python -m bash_kernel.install
 
@@ -79,7 +92,7 @@ RUN curl -fsSL \
 # -------------------------------------------------------------------
 # yq / jq
 # -------------------------------------------------------------------
-ARG YQ_VERSION=v4.45.1
+ARG YQ_VERSION=v4.53.3
 RUN curl -fsSL \
     "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" \
     -o /usr/local/bin/yq && chmod +x /usr/local/bin/yq
