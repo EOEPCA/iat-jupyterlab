@@ -25,8 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fuse-overlayfs \
   && rm -rf /var/lib/apt/lists/*
 
-# Keep the requested Nextcloud client release from Ubuntu 24.04 while using
-# the Python 3.13 base image, which currently tracks Ubuntu 26.04.
+# Keep the requested Nextcloud client release from the Ubuntu 24.04 archive.
 RUN printf '%s\n' 'deb http://archive.ubuntu.com/ubuntu noble main universe' \
       > /etc/apt/sources.list.d/noble-nextcloud.list \
  && apt-get update \
@@ -68,7 +67,7 @@ RUN curl -fsSL \
     # -------------------------------------------------------------------
 # Python tooling
 # -------------------------------------------------------------------
-ARG CALRISSIAN_VERSION=0.18.1
+ARG CALRISSIAN_COMMIT=a95d87dd213d51b11faea7c6def4ced46d466a4a
 RUN pip install --no-cache-dir \
     awscli==1.46.3 \
     awscli-plugin-endpoint==0.4 \
@@ -78,8 +77,14 @@ RUN pip install --no-cache-dir \
     uv==0.13.9 \
     cwltool==3.1.20240708091337 \
     cwltest==2.7.20261106145043 \
-    "calrissian==${CALRISSIAN_VERSION}" \
  && python -m bash_kernel.install
+
+# Resolve Calrissian's dependencies independently of the notebook's CWL tools.
+RUN python -m venv /opt/calrissian-venv \
+ && /opt/calrissian-venv/bin/pip install --no-cache-dir \
+      "calrissian @ git+https://github.com/duke-gcb/calrissian.git@${CALRISSIAN_COMMIT}" \
+ && /opt/calrissian-venv/bin/python -m pip check \
+ && ln -s /opt/calrissian-venv/bin/calrissian /usr/local/bin/calrissian
 
 # -------------------------------------------------------------------
 # hatch

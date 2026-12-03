@@ -36,6 +36,10 @@ the planned `1.4.0` version in `release.yaml`.
 
 ### Fixed
 
+- Isolated Calrissian in `/opt/calrissian-venv`, installed from commit
+  `a95d87dd213d51b11faea7c6def4ced46d466a4a`, so its dependencies resolve
+  independently of the notebook's CWL tools, with a build-time dependency check
+  for Calrissian.
 - Added workspace and symlink checks before starting Nextcloud synchronization.
 - Excluded `eodata` and its contents from Nextcloud synchronization.
 

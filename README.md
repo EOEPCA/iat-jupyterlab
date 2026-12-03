@@ -38,8 +38,14 @@ as pull requests and validate Jupyter startup, container tooling, and Nextcloud
 integration before release. A Fedora migration is deferred until these
 ApplicationHub behaviors are covered by compatibility checks.
 
-Python packages installed by the Dockerfile are directly pinned. The pinned
-Nextcloud client is currently built for Ubuntu 24.04 and is installed from that
+Global Python tools installed by the Dockerfile are directly pinned. Calrissian
+is installed from Git commit `a95d87dd213d51b11faea7c6def4ced46d466a4a` in
+`/opt/calrissian-venv`, with its command exposed as `/usr/local/bin/calrissian`.
+Its dependencies resolve independently of the notebook's global CWL tools and
+are checked with `pip check` during the build. The commit pins Calrissian's
+source; its transitive dependencies are not fully locked.
+
+The pinned Nextcloud client is built for Ubuntu 24.04 and is installed from that
 release's archive; verify package compatibility whenever the base image's Ubuntu
 release changes.
 
