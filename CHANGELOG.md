@@ -4,6 +4,23 @@ Notable changes to the ApplicationHub JupyterLab container image.
 Release history is based on Git tags; changes after `v1.3.0` are grouped under
 the planned `1.4.0` version in `release.yaml`.
 
+## [Unreleased]
+
+Targets version 1.5.0 in `release.yaml`.
+
+### Changed
+
+- **Breaking:** run `jovyan` as UID 1001 (GID 100 unchanged), the same user as
+  `pde-code-server`. The Jupyter base image creates `jovyan` as UID 1000; the
+  image now changes it at build time and re-owns `/home/jovyan`. `/opt/conda`
+  keeps its base-image owner and stays writable through the `users` group.
+  `NB_UID` is set to 1001. Run the main and init containers as UID 1001;
+  workspaces written as UID 1000 must be chowned to 1001. With UID 1001 the
+  user resolves without the startup `/etc/passwd` rewrite, so it no longer
+  depends on the root group. Any future change of this UID is a breaking change.
+- Check at build time that UID 1001 resolves to `jovyan` with GID 100, owns
+  `/home/jovyan` and keeps the subordinate ID ranges used by rootless Podman.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added

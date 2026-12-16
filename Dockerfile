@@ -4,6 +4,26 @@ USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
 # -------------------------------------------------------------------
+# Runtime user: jovyan is UID 1001 / GID 100, as in pde-code-server.
+# The Jupyter base image creates jovyan as UID 1000. usermod also
+# re-owns /home/jovyan; /opt/conda keeps its base-image owner and stays
+# writable through the users group (fix-permissions), as with the
+# docker-stacks runtime NB_UID change. The subordinate ID ranges are
+# keyed by name and stay assigned to jovyan.
+# Changing this UID is a breaking change for existing workspaces.
+# -------------------------------------------------------------------
+ENV NB_UID=1001
+RUN set -eu; \
+    usermod --uid "${NB_UID}" "${NB_USER}"; \
+    id "${NB_USER}"; \
+    test "$(id -u "${NB_USER}")" = "${NB_UID}"; \
+    test "$(id -g "${NB_USER}")" = "${NB_GID}"; \
+    test "$(stat -c %u "/home/${NB_USER}")" = "${NB_UID}"; \
+    test -z "$(getent passwd 1000)"; \
+    grep -q "^${NB_USER}:" /etc/subuid; \
+    grep -q "^${NB_USER}:" /etc/subgid
+
+# -------------------------------------------------------------------
 # System packages (including podman from Debian repos)
 # -------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
