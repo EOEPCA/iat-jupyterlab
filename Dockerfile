@@ -41,9 +41,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     npm \
     podman \
     uidmap \
+    passt \
     slirp4netns \
     fuse-overlayfs \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  && command -v pasta
 
 # Keep the requested Nextcloud client release from the Ubuntu 24.04 archive.
 RUN printf '%s\n' 'deb http://archive.ubuntu.com/ubuntu noble main universe' \

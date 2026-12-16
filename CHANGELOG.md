@@ -21,6 +21,12 @@ Targets version 1.5.0 in `release.yaml`.
 - Check at build time that UID 1001 resolves to `jovyan` with GID 100, owns
   `/home/jovyan` and keeps the subordinate ID ranges used by rootless Podman.
 
+### Fixed
+
+- Install `passt`, which provides `pasta`, the default rootless network for
+  Podman 5. Without it, `podman run` failed with "could not find pasta" unless
+  the network was set to `host` or `slirp4netns`.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added
