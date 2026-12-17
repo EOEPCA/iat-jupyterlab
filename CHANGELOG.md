@@ -1,8 +1,31 @@
 # Changelog
 
 Notable changes to the ApplicationHub JupyterLab container image.
-Release history is based on Git tags; changes after `v1.3.0` are grouped under
-the planned `1.4.0` version in `release.yaml`.
+Release history is based on Git tags; the unreleased section lists changes not
+released yet.
+
+## [Unreleased]
+
+## [1.5.0] - 2026-12-17
+
+### Changed
+
+- **Breaking:** run `jovyan` as UID 1001 (GID 100 unchanged), the same user as
+  `pde-code-server`. The Jupyter base image creates `jovyan` as UID 1000; the
+  image now changes it at build time and re-owns `/home/jovyan`. `/opt/conda`
+  keeps its base-image owner and stays writable through the `users` group.
+  `NB_UID` is set to 1001. Run the main and init containers as UID 1001;
+  workspaces written as UID 1000 must be chowned to 1001. With UID 1001 the
+  user resolves without the startup `/etc/passwd` rewrite, so it no longer
+  depends on the root group. Any future change of this UID is a breaking change.
+- Check at build time that UID 1001 resolves to `jovyan` with GID 100, owns
+  `/home/jovyan` and keeps the subordinate ID ranges used by rootless Podman.
+
+### Fixed
+
+- Install `passt`, which provides `pasta`, the default rootless network for
+  Podman 5. Without it, `podman run` failed with "could not find pasta" unless
+  the network was set to `host` or `slirp4netns`.
 
 ## [1.4.0] - 2026-12-03
 
@@ -60,5 +83,7 @@ build capabilities accumulated up to that tag.
 - Container vulnerability scanning and SPDX SBOM generation in CI.
 - README documentation describing the image registry and tagging strategy.
 
-[1.4.0]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/EOEPCA/iat-jupyterlab/releases/tag/v1.3.0
