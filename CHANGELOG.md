@@ -1,12 +1,12 @@
 # Changelog
 
 Notable changes to the ApplicationHub JupyterLab container image.
-Release history is based on Git tags; changes after `v1.3.0` are grouped under
-the planned `1.4.0` version in `release.yaml`.
+Release history is based on Git tags; the unreleased section lists changes not
+released yet.
 
 ## [Unreleased]
 
-Targets version 1.5.0 in `release.yaml`.
+## [1.5.0] - 2026-12-17
 
 ### Changed
 
@@ -83,5 +83,7 @@ build capabilities accumulated up to that tag.
 - Container vulnerability scanning and SPDX SBOM generation in CI.
 - README documentation describing the image registry and tagging strategy.
 
-[1.4.0]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/EOEPCA/iat-jupyterlab/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/EOEPCA/iat-jupyterlab/releases/tag/v1.3.0
